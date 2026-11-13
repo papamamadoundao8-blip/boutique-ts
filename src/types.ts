@@ -1,0 +1,13 @@
+export type Categorie = "vetement" |"chaussures" |"accessoires" |"maison";
+
+export type Produit={
+    readonly id:number;
+    nom:string;
+    prix:number;
+    categorie:string;
+    stock:number;
+};
+export type LignePanier = {
+  produit: Produit;
+  quantite: number;
+};
