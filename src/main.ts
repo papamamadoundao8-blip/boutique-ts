@@ -7,7 +7,6 @@ import { ajouterPanier } from "./panier.ts";
 import { retirerDupanier } from "./panier.ts";
 import { totalPanier } from "./panier.ts";
 import { nombreArticle } from "./panier.ts";
-console.log("La boutique démarre");
 function trouver<T extends HTMLElement>(selecteur: string): T {
  const element = document.querySelector<T>(selecteur);
  if (!element) {
