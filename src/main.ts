@@ -21,6 +21,8 @@ const zoneTotal=trouver<HTMLElement>("#total");
 const compteur=trouver<HTMLSpanElement>("#compteur");
 const champRecherche =trouver<HTMLInputElement>("#recherche");
 const filtreCategorie=trouver<HTMLSelectElement>("#filtre-categorie");
+const messagePanierVide=trouver<HTMLParagraphElement>("#panier-vide");
+const boutonViderPanier=trouver<HTMLButtonElement>("#vider-panier");
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -94,8 +96,20 @@ function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticle(panier));
+  messagePanierVide.hidden = panier.length > 0;
+  boutonViderPanier.disabled = panier.length === 0;
 }
+
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 afficherCatalogue();
 afficherPanier();
+
+boutonViderPanier.addEventListener("click", () => {
+  const confirmation = confirm("Voulez-vous vraiment vider le panier ?");
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+  }
+});
