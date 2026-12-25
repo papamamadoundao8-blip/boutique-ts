@@ -1,5 +1,6 @@
 import type { Produit, LignePanier ,Tri} from "./types.ts";
 import { catalogue } from "./catalogue.ts";
+import { resumeCommande } from "./panier.ts";
 import { formatPrix } from "./outils.ts";
 import { trierProduits } from "./outils.ts";
 import { estTri } from "./outils.ts";
@@ -10,7 +11,8 @@ import {
   retirerDuPanier,
   totalPanier,
   nombreArticles,
-  changerQuantite
+  changerQuantite,
+  codeValide
 } from "./panier.ts";
 
 
@@ -30,6 +32,14 @@ const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champCodePromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
+const zoneTotalCommande = trouver<HTMLElement>("#total-commande");
+let codePromoActif = "";
 
 let panier: LignePanier[] = [];
 
@@ -163,6 +173,13 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
   messagePanierVide.hidden = panier.length > 0;
   boutonViderPanier.disabled = panier.length === 0;
+
+  const resume = resumeCommande(panier, codePromoActif);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent =
+    resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotalCommande.textContent = formatPrix(resume.total);
 }
 
 champRecherche.addEventListener("input", afficherCatalogue);
@@ -177,6 +194,19 @@ boutonViderPanier.addEventListener("click", () => {
   }
 });
 
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const saisie = champCodePromo.value;
 
+  if (codeValide(saisie)) {
+    codePromoActif = saisie.trim().toUpperCase();
+    messagePromo.textContent = "Code TERANGA10 appliqué : 10 % de remise.";
+  } else {
+    codePromoActif = "";
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
+});
 afficherCatalogue();
 afficherPanier();
