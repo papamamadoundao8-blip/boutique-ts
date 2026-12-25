@@ -1,6 +1,8 @@
-import type { Produit, LignePanier } from "./types.ts";
+import type { Produit, LignePanier ,Tri} from "./types.ts";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
+import { trierProduits } from "./outils.ts";
+import { estTri } from "./outils.ts";
 import "./style.css";
 import {
   ajouterAuPanier,
@@ -10,6 +12,7 @@ import {
   nombreArticles,
   changerQuantite
 } from "./panier.ts";
+
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -75,17 +78,31 @@ function creerCarte(produit: Produit): HTMLElement {
   return carte;
 }
 
+
+const selectTri = trouver<HTMLSelectElement>("#tri");
+let triActuel: Tri = "aucun";
+
 function produitsAffiches(): Produit[] {
   const terme = champRecherche.value.trim().toLowerCase();
   const categorieChoisie = filtreCategorie.value;
 
-  return catalogue.filter((produit) => {
+  const filtres = catalogue.filter((produit) => {
     const correspondCategorie =
       categorieChoisie === "toutes" || produit.categorie === categorieChoisie;
     const correspondRecherche = produit.nom.toLowerCase().includes(terme);
     return correspondCategorie && correspondRecherche;
   });
+
+  return trierProduits(filtres, triActuel);
 }
+
+selectTri.addEventListener("change", () => {
+  if (estTri(selectTri.value)) {
+    triActuel = selectTri.value;
+    afficherCatalogue();
+  }
+});
+
 
 function afficherCatalogue(): void {
   const liste = produitsAffiches();
@@ -159,6 +176,7 @@ boutonViderPanier.addEventListener("click", () => {
     afficherCatalogue();
   }
 });
+
 
 afficherCatalogue();
 afficherPanier();
