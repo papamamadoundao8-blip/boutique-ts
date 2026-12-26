@@ -1,7 +1,7 @@
 import type { Produit, LignePanier ,Tri} from "./types.ts";
 import { catalogue } from "./catalogue.ts";
 import { resumeCommande } from "./panier.ts";
-import { formatPrix } from "./outils.ts";
+import { formatPrix,panierVersTexte,texteVersPanier } from "./outils.ts";
 import { trierProduits } from "./outils.ts";
 import { estTri } from "./outils.ts";
 import "./style.css";
@@ -41,7 +41,11 @@ const zoneLivraison = trouver<HTMLElement>("#livraison");
 const zoneTotalCommande = trouver<HTMLElement>("#total-commande");
 let codePromoActif = "";
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem(CLE_PANIER),
+  catalogue
+);
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -167,6 +171,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 
+
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
@@ -180,6 +185,8 @@ function afficherPanier(): void {
   zoneLivraison.textContent =
     resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
   zoneTotalCommande.textContent = formatPrix(resume.total);
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
+
 }
 
 champRecherche.addEventListener("input", afficherCatalogue);
